@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اسكانر BULL - أسهم أمريكا (فريم ساعة)</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--mute:#8b949e;--up:#00d4aa;--down:#ff5858;--accent:#1bffff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .sub{color:var(--mute);font-size:13px}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  .bar label{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+  select,input{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px}
+  .stats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--mute)}
+  .stat b{display:block;color:var(--fg);font-size:18px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+  table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+  th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+  th{color:var(--mute);font-weight:600;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--card)}
+  th:hover{color:var(--fg)}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#1c232d}
+  .sym a{color:var(--accent);text-decoration:none;font-weight:700;direction:ltr;unicode-bidi:embed}
+  .num{direction:ltr;unicode-bidi:embed;text-align:right}
+  .up{color:var(--up)}.down{color:var(--down)}
+  .tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;background:rgba(0,212,170,.15);color:var(--up)}
+  .tag.old{background:rgba(139,148,158,.18);color:var(--mute)}
+  .empty{padding:30px;text-align:center;color:var(--mute)}
+  .warn{background:#3a2a05;border:1px solid #6b4e0a;color:#ffd47a;padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:13px;display:none}
+  footer{color:var(--mute);font-size:12px;margin:16px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>اسكانر إشارة BULL — أسهم أمريكا (فريم ساعة)</h1>
+  <div class="sub">مؤشر Trend Volume Profile &amp; Rolling POC [BigBeluga] — الإشارة = اختراق الإغلاق للباند العلوي وتحول الاتجاه لـ BULL</div>
+
+  <div class="bar">
+    <label>الإشارة من آخر
+      <select id="ago">
+        <option value="0" selected>شمعة واحدة (طازة)</option>
+        <option value="1">شمعتين</option>
+        <option value="2">3 شموع</option>
+        <option value="3">4 شموع</option>
+      </select>
+    </label>
+    <label>أقل حجم نسبي
+      <select id="rv">
+        <option value="0" selected>الكل</option>
+        <option value="1">≥ 1x</option>
+        <option value="1.5">≥ 1.5x</option>
+        <option value="2">≥ 2x</option>
+      </select>
+    </label>
+    <label>أقصى مخاطرة للـ stop
+      <select id="risk">
+        <option value="999" selected>الكل</option>
+        <option value="3">≤ 3%</option>
+        <option value="5">≤ 5%</option>
+        <option value="8">≤ 8%</option>
+      </select>
+    </label>
+    <label>بحث <input id="q" placeholder="رمز السهم" style="width:110px;direction:ltr"></label>
+  </div>
+
+  <div id="warn" class="warn"></div>
+
+  <div class="stats">
+    <div class="stat">عدد الإشارات<b id="s_count">-</b></div>
+    <div class="stat">أسهم اتفحصت<b id="s_scanned">-</b></div>
+    <div class="stat">آخر شمعة مكتملة (نيويورك)<b id="s_bar" class="num">-</b></div>
+    <div class="stat">آخر تحديث<b id="s_upd">-</b></div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th data-k="symbol">السهم</th>
+        <th data-k="price">السعر</th>
+        <th data-k="change_1h">تغير الشمعة</th>
+        <th data-k="bars_ago">الإشارة</th>
+        <th data-k="signal_time">وقت الإشارة (نيويورك)</th>
+        <th data-k="lower">Stop (الباند السفلي)</th>
+        <th data-k="risk_pct">مخاطرة</th>
+        <th data-k="rel_vol">حجم نسبي</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="empty" class="empty" style="display:none">مفيش أسهم عليها إشارة بالفلاتر دي دلوقتي.</div>
+  </div>
+
+  <footer>
+    الصفحة بتتحدث تلقائياً كل ساعة تقريباً أثناء جلسة السوق الأمريكي. "حجم نسبي" = حجم آخر شمعة ÷ متوسط 20 شمعة قبلها.
+    Stop = الباند السفلي: لو الإغلاق نزل تحته المؤشر بيتحول BEAR. دي أداة فرز مش توصية.
+  </footer>
+</div>
+
+<script>
+let DATA = null, sortKey = "rel_vol", sortDir = -1;
+const $ = id => document.getElementById(id);
+const fmtNY = iso => new Date(iso).toLocaleString("en-GB", {timeZone:"America/New_York", day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit", hour12:false});
+
+function tvSymbol(s){ return s.replace("-", "."); }
+
+function render(){
+  if(!DATA) return;
+  const maxAgo = +$("ago").value, minRv = +$("rv").value, maxRisk = +$("risk").value, q = $("q").value.trim().toUpperCase();
+  let rows = DATA.signals.filter(s =>
+    s.bars_ago <= maxAgo &&
+    (s.rel_vol ?? 0) >= minRv &&
+    s.risk_pct <= maxRisk &&
+    (!q || s.symbol.includes(q)));
+  rows.sort((a,b)=>{
+    const x=a[sortKey], y=b[sortKey];
+    if(x==null) return 1; if(y==null) return -1;
+    return (x>y?1:x<y?-1:0)*sortDir;
+  });
+  $("rows").innerHTML = rows.map(s=>`
+    <tr>
+      <td class="sym"><a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=${tvSymbol(s.symbol)}&interval=60">${s.symbol}</a></td>
+      <td class="num">${s.price.toFixed(2)}</td>
+      <td class="num ${s.change_1h>=0?'up':'down'}">${s.change_1h>=0?'+':''}${s.change_1h.toFixed(2)}%</td>
+      <td><span class="tag ${s.bars_ago===0?'':'old'}">${s.bars_ago===0?'طازة':'من '+s.bars_ago+' شمعة'}</span></td>
+      <td class="num">${fmtNY(s.signal_time)}</td>
+      <td class="num">${s.lower.toFixed(2)}</td>
+      <td class="num">${s.risk_pct.toFixed(2)}%</td>
+      <td class="num">${s.rel_vol==null?'-':s.rel_vol.toFixed(2)+'x'}</td>
+    </tr>`).join("");
+  $("empty").style.display = rows.length ? "none" : "block";
+  $("s_count").textContent = rows.length;
+}
+
+function ago(iso){
+  const m = Math.round((Date.now()-new Date(iso))/60000);
+  if(m<1) return "دلوقتي";
+  if(m<60) return `من ${m} دقيقة`;
+  const h = Math.floor(m/60);
+  return h<24 ? `من ${h} ساعة` : `من ${Math.floor(h/24)} يوم`;
+}
+
+async function load(){
+  try{
+    const r = await fetch("data.json?t="+Date.now(), {cache:"no-store"});
+    DATA = await r.json();
+    $("s_scanned").textContent = DATA.scanned;
+    $("s_bar").textContent = fmtNY(DATA.last_bar_time);
+    $("s_upd").textContent = ago(DATA.generated_at);
+    const ageH = (Date.now()-new Date(DATA.generated_at))/3600000;
+    const w = $("warn");
+    if(ageH>30){ w.style.display="block"; w.textContent="البيانات قديمة (أكتر من يوم). اتأكد إن التحديث التلقائي شغال."; }
+    else w.style.display="none";
+    render();
+  }catch(e){
+    $("warn").style.display="block";
+    $("warn").textContent="مش قادر أحمّل data.json — شغّل scanner.py الأول أو اتأكد إن الصفحة متنشرة صح.";
+  }
+}
+
+["ago","rv","risk"].forEach(id=>$(id).addEventListener("change",render));
+$("q").addEventListener("input",render);
+document.querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{
+  const k=th.dataset.k; sortDir = (sortKey===k)? -sortDir : -1; sortKey=k; render();
+}));
+load(); setInterval(load, 5*60*1000);
+</script>
+</body>
+</html>

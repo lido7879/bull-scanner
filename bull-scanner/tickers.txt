@@ -1,0 +1,13 @@
+# أسهم / ETFs إضافية (رمز في كل سطر) - بتتضاف على S&P 500 / 400 / Nasdaq-100
+SPY
+QQQ
+IWM
+DIA
+XLK
+XLF
+XLE
+XLV
+XLY
+XLI
+SMH
+ARKK
